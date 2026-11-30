@@ -28,6 +28,14 @@ export const publications: Publication[] = [
     year: 2026,
     links: {
       arxiv: "https://arxiv.org/abs/2606.07217",
+      bibtex: `@misc{bianchi2026wizard,
+  title={Robotic Policy Adaptation via Weight-Space Meta-Learning},
+  author={Christian Bianchi and Siamak Yousefi and Alessio Sampieri and Andrea Roberti and Luca Rigazio and Fabio Galasso and Luca Franco},
+  year={2026},
+  eprint={2606.07217},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO}
+}`,
     },
   },
   {
@@ -48,6 +56,14 @@ export const publications: Publication[] = [
     links: {
       arxiv: "https://arxiv.org/abs/2611.37211",
       project: "https://fascetta.github.io/SPELL/",
+      bibtex: `@misc{bianchi2026spell,
+  title={Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation},
+  author={Christian Bianchi and Mehdi Amlal and Alessio Palma and Matteo Gioia and Edoardo Ensoli and Alessio Sampieri and Andrea Roberti and Fabio Galasso and Luca Franco},
+  year={2026},
+  eprint={2611.37211},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO}
+}`,
     },
   },
   {
@@ -58,6 +74,14 @@ export const publications: Publication[] = [
     links: {
       arxiv: "https://arxiv.org/abs/2505.00334",
       code: "https://www.github.com/Fascetta/ResQu",
+      bibtex: `@misc{sigillo2025resqu,
+  title={Quaternion Wavelet-Conditioned Diffusion Models for Image Super-Resolution},
+  author={Luigi Sigillo and Christian Bianchi and Aurelio Uncini and Danilo Comminiello},
+  year={2025},
+  eprint={2505.00334},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV}
+}`,
     },
   },
   {

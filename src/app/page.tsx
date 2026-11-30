@@ -25,6 +25,7 @@ import profileImage from "@/img/portrait-christian-bianchi.jpg";
 type ResearchAction = {
   href: string;
   label: string;
+  bibtex?: string;
 };
 
 type ArchiveEntry = {
@@ -157,6 +158,9 @@ function getProjectActions(project: ResearchProject, projectRoutes: Set<string>)
   }
   if (mergedLinks.project && (projectRoutes.has(project.slug) || mergedLinks.project.startsWith("http"))) {
     actions.push({ href: mergedLinks.project, label: getLinkLabel("project") });
+  }
+  if (publication?.links.bibtex) {
+    actions.push({ href: "", label: "BibTeX", bibtex: publication.links.bibtex });
   }  return {
     actions,
     status: publication?.statusOrVenue ?? [project.status, project.venue].filter(Boolean).join(" · "),

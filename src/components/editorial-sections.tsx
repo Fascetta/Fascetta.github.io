@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
+import { CopyBibtexButton } from "@/components/copy-bibtex-button";
 import { ProjectVisual } from "@/components/project-visual";
 import { SocialIcon } from "@/components/social-icon";
 import type { ResearchProject } from "@/data/research";
@@ -10,6 +11,8 @@ import type { ResearchProject } from "@/data/research";
 type ResearchAction = {
   href: string;
   label: string;
+  // When set, the action copies this BibTeX entry instead of linking.
+  bibtex?: string;
 };
 
 type ProjectMedia = {
@@ -110,6 +113,10 @@ function ProjectActions({ slug, actions }: { slug: string; actions: ResearchActi
   return (
     <div className="archive-actions">
       {actions.map((action) => {
+        if (action.bibtex) {
+          return <CopyBibtexButton key={`${slug}-bibtex`} bibtex={action.bibtex} />;
+        }
+
         const variant = getProjectActionVariant(action.label);
 
         return (
