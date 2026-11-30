@@ -157,7 +157,10 @@ export const researchProjects: ResearchProject[] = [
       "SPELL is a sequential weight-space adaptation framework that generates skill-level LoRA adapters from language instructions and short visual demonstrations, dynamically activating them during long-horizon manipulation.",
     description:
       "SPELL learns a meta-network over single-skill LoRA experts that generates the adapters for each skill in a new task, switching between them during execution without target-task action labels or test-time gradient updates. It doubles held-out LIBERO-10 success (0.25 to 0.50), reaches 4.58 on CALVIN ABC→D, and improves full-sequence success on a real Franka Emika Panda from 0.31 to 0.56.",
-    links: {},
+    links: {
+      arxiv: "https://arxiv.org/abs/2611.37211",
+      project: "https://fascetta.github.io/SPELL/",
+    },
     imageFit: "cover",
     featured: true,
     visual: "spell",
@@ -168,7 +171,7 @@ export const researchProjects: ResearchProject[] = [
       layout: "wide",
     },
     contextualNote:
-      "Figure 1 from the manuscript (under review; do not name the venue).",
+      "Figure 1 from the arXiv paper (2611.37211).",
     relatedProjects: ["wizard", "resqu"],
   },
   {

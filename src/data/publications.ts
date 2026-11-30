@@ -45,7 +45,10 @@ export const publications: Publication[] = [
       "Luca Franco",
     ],
     year: 2026,
-    links: {},
+    links: {
+      arxiv: "https://arxiv.org/abs/2611.37211",
+      project: "https://fascetta.github.io/SPELL/",
+    },
   },
   {
     title: "Quaternion Wavelet-Conditioned Diffusion Models for Image Super-Resolution",
