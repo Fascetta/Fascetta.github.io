@@ -2,32 +2,41 @@ import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { profile } from "@/data/profile";
-import { formatLastUpdated } from "@/data/site";
+
+export const sections = [
+  { id: "about", label: "About" },
+  { id: "research", label: "Research" },
+  { id: "news", label: "News" },
+  { id: "experience", label: "Experience" },
+  { id: "recognition", label: "Talks & recognition" },
+] as const;
 
 export function SiteHeader() {
-  const lastUpdated = formatLastUpdated();
+  const cv = profile.socialLinks.find((link) => link.label === "CV");
 
   return (
-    <header className="site-header px-4 pt-4 sm:px-6 lg:px-8">
-      <div className="site-header-inner mx-auto flex w-full max-w-[96rem] items-center justify-between gap-4 px-1 py-3">
-        <Link href="/" className="site-brand group" aria-label={`${profile.name}, home`}>
-          <span className="site-brand-copy">
-            <span className="site-brand-name">{profile.shortName}</span>
-            <span className="site-header-updated">| Last updated {lastUpdated}</span>
+    <header className="site-header">
+      <div className="site-header-inner shell">
+        <Link href="/" className="site-brand" aria-label={`${profile.name}, home`}>
+          <span className="site-brand-mark" aria-hidden="true">
+            CB
           </span>
+          <span className="site-brand-name">{profile.name}</span>
         </Link>
-        <div className="site-header-meta">
-          <nav aria-label="Primary" className="site-nav">
-            <Link href="/#about" className="site-nav-link">
-              About
+        <nav aria-label="Primary" className="site-nav">
+          {sections.slice(1).map((section, index) => (
+            <Link key={section.id} href={`/#${section.id}`} className="site-nav-link">
+              <span className="site-nav-index">{String(index + 2).padStart(2, "0")}</span>
+              {section.label}
             </Link>
-            <Link href="/#research" className="site-nav-link">
-              Research
-            </Link>
-            <Link href="/#news" className="site-nav-link">
-              News
-            </Link>
-          </nav>
+          ))}
+        </nav>
+        <div className="site-header-actions">
+          {cv ? (
+            <a href={cv.href} className="site-cv" target="_blank" rel="noreferrer">
+              CV
+            </a>
+          ) : null}
           <ThemeToggle />
         </div>
       </div>

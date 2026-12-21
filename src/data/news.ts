@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 
-import algLogo from "@/img/logo-autonomous-learning-group.png";
+import algLogo from "@/img/logo-autonomous-learning-group.webp";
 import arxivLogo from "@/img/logo-arxiv.svg";
-import corlLogo from "@/img/logo-corl-2026.png";
-import icvssLogo from "@/img/logo-icvss-2026.png";
-import ijcnnLogo from "@/img/logo-ijcnn-2025.png";
-import italaiLogo from "@/img/logo-italai.jpg";
+import corlLogo from "@/img/logo-corl-2026.webp";
+import icvssLogo from "@/img/logo-icvss-2026.webp";
+import ijcnnLogo from "@/img/logo-ijcnn-2025.webp";
+import italaiLogo from "@/img/logo-italai.webp";
 
 export type NewsItem = {
   date: string;
@@ -17,6 +17,13 @@ export type NewsItem = {
 
 // Newest first. Keep entries in neutral wording so they don't go stale.
 export const news: NewsItem[] = [
+  {
+    date: "Nov 2026",
+    text: "SPELL preprint released on arXiv.",
+    href: "https://arxiv.org/abs/2611.37211",
+    logo: arxivLogo,
+    logoAlt: "arXiv logo.",
+  },
   {
     date: "Nov 2026",
     text: "WIZARD poster at the CoRL 2026 Workshop, Austin.",

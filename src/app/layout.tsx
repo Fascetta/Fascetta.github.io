@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/data/site";
 
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+const sans = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+const serif = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
+  // Only the regular weight is used; a fixed weight without the optical-size axis is about a fifth of the size.
   weight: "400",
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -31,6 +33,9 @@ export const metadata: Metadata = {
     "Meta-learning",
     "Vision-language-action",
     "Embodied AI",
+    "Model merging",
+    "Model editing",
+    "Continual learning",
   ],
   alternates: {
     canonical: "/",
@@ -82,13 +87,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} h-full scroll-smooth antialiased`}
+      className={`${sans.variable} ${serif.variable} scroll-smooth antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body>
+        <a href="#top" className="skip-link">
+          Skip to content
+        </a>
         <SiteHeader />
         {children}
       </body>

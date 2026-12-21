@@ -19,12 +19,12 @@ export default function Icon() {
           height: "100%",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #f6f2ea 0%, #d6c4a9 100%)",
+          background: "#0f1d33",
           borderRadius: 16,
-          color: "#11120f",
+          color: "#eef2f9",
           fontSize: 28,
           fontWeight: 700,
-          letterSpacing: "-0.12em",
+          letterSpacing: "-0.06em",
         }}
       >
         CB

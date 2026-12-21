@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 
-import resquFigure from "@/img/figure-resqu-overview.png";
-import spellFigure from "@/img/figure-spell-overview.jpg";
-import wizardFigure from "@/img/figure-wizard-overview.jpg";
-import bachelorPresentation from "@/img/project-bachelor-thesis-presentation.jpg";
-import conferenceOralImage from "@/img/project-resqu-ijcnn-2025-oral.jpg";
-import wizardPoster from "@/img/project-wizard-icvss-2026-poster.jpg";
+import resquFigure from "@/img/figure-resqu-overview.webp";
+import spellFigure from "@/img/figure-spell-overview.webp";
+import wizardFigure from "@/img/figure-wizard-overview.webp";
+import bachelorPresentation from "@/img/project-bachelor-thesis-presentation.webp";
+import conferenceOralImage from "@/img/project-resqu-ijcnn-2025-oral.webp";
+import wizardPoster from "@/img/project-wizard-icvss-2026-poster.webp";
 
 export type ResearchLinkKey = "paper" | "arxiv" | "code" | "project";
 
@@ -17,6 +17,15 @@ export type ResearchMedia = {
   fit: ResearchImageFit;
   // "wide" puts a landscape figure under the text at full card width instead of in the side column.
   layout?: "side" | "wide";
+  // One-line takeaway shown under the figure; the alt text stays the literal description.
+  caption?: string;
+};
+
+// Headline result shown as "before → after" next to the project.
+export type ResearchMetric = {
+  before: string;
+  after: string;
+  label: string;
 };
 
 export type ResearchProject = {
@@ -37,6 +46,9 @@ export type ResearchProject = {
   media?: ResearchMedia;
   contextualNote: string;
   relatedProjects: string[];
+  metric?: ResearchMetric;
+  // One- or two-sentence version of the description for the homepage.
+  summary: string;
 };
 
 export type AcademicActivity = {
@@ -55,6 +67,9 @@ export type Thesis = {
   details: string[];
   note: string;
   media?: ResearchMedia;
+  metric?: ResearchMetric;
+  // One- or two-sentence version of the summary for the homepage.
+  short: string;
 };
 
 export const academicActivities: AcademicActivity[] = [
@@ -95,6 +110,9 @@ export const thesis: Thesis = {
     "On CIFAR-100, reduced Expected Calibration Error from 0.0554 to 0.0237, a relative reduction of approximately 57%, while outperforming focal loss and label smoothing.",
   ],
   note: "No figure; the presentation photo is used for the B.Sc. milestone instead.",
+  short:
+    "A geometry-aware training objective that ties a network's confidence to the radius of its embeddings, improving calibration without post-hoc recalibration or any loss of accuracy.",
+  metric: { before: "0.0554", after: "0.0237", label: "Expected calibration error on CIFAR-100, same accuracy" },
 };
 
 export const researchProjects: ResearchProject[] = [
@@ -130,10 +148,15 @@ export const researchProjects: ResearchProject[] = [
       alt: "WIZARD overview: LoRA experts trained on source tasks supervise a meta-network that generates a target-task adapter for a frozen VLA policy from a new task demonstration.",
       fit: "contain",
       layout: "wide",
+      caption:
+        "LoRA experts trained on source tasks teach a meta-network to write a new task's adapter from one demonstration, so the VLA policy itself never changes.",
     },
     contextualNote:
       "Figure 1 from the arXiv paper (2606.07217).",
     relatedProjects: ["spell", "resqu"],
+    summary:
+      "Treats robot adaptation as parameter prediction: a meta-network turns a language instruction and a short demonstration video into a LoRA update for a frozen VLA policy, with no action labels or test-time optimization. On a real Franka Emika Panda it raises success from 17% to 37%.",
+    metric: { before: "19%", after: "40%", label: "Success on held-out LIBERO-Spatial tasks vs. fine-tuned π0.5" },
   },
   {
     slug: "spell",
@@ -169,10 +192,15 @@ export const researchProjects: ResearchProject[] = [
       alt: "SPELL overview: one adapter is generated per subtask from prompt and video evidence, and the active adapter is switched when a completion signal crosses a threshold.",
       fit: "contain",
       layout: "wide",
+      caption:
+        "One adapter per subtask, generated from the prompt and a video, and swapped in when a completion signal crosses a threshold.",
     },
     contextualNote:
       "Figure 1 from the arXiv paper (2611.37211).",
     relatedProjects: ["wizard", "resqu"],
+    summary:
+      "Generates a LoRA adapter for each skill from a language instruction and a short demonstration, then switches between them during long-horizon manipulation, with no target-task action labels or test-time gradients. On a real Franka Emika Panda, full-sequence success rises from 0.31 to 0.56.",
+    metric: { before: "0.25", after: "0.50", label: "Success on held-out LIBERO-10 long-horizon tasks" },
   },
   {
     slug: "resqu",
@@ -194,9 +222,13 @@ export const researchProjects: ResearchProject[] = [
       image: resquFigure,
       alt: "ResQu overview: quaternion wavelet (QUAVE) and timestep embeddings condition a latent diffusion U-Net through a quaternion wavelet- and time-aware encoder to produce the super-resolved image.",
       fit: "contain",
+      caption: "Quaternion wavelet embeddings condition the diffusion U-Net at every denoising step, guiding it toward sharper structure.",
     },
     contextualNote: "Fig. 2 from the arXiv paper (2505.00334).",
     relatedProjects: ["wizard", "spell"],
+    summary:
+      "Super-resolution with a latent diffusion model conditioned on quaternion wavelet embeddings, injected at different denoising stages to improve structural fidelity and perceptual quality.",
+    metric: { before: "27.87", after: "29.69", label: "PSNR (dB) on DRealSR vs. strongest diffusion baseline" },
   },
 ];
 

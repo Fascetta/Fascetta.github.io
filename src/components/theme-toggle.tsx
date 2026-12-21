@@ -32,7 +32,7 @@ export function ThemeToggle() {
   const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
   return (
-    <button type="button" className="site-nav-link theme-toggle" onClick={toggle} aria-label={label} title={label}>
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
       {theme === "dark" ? <Sun aria-hidden="true" className="h-4 w-4" /> : <Moon aria-hidden="true" className="h-4 w-4" />}
     </button>
   );

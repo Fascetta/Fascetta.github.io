@@ -1,7 +1,7 @@
 import type { StaticImageData } from "next/image";
 
-import sapienzaLogo from "@/img/logo-sapienza-university-of-rome.png";
-import tubingenLogo from "@/img/logo-university-of-tuebingen.png";
+import sapienzaLogo from "@/img/logo-sapienza-university-of-rome.webp";
+import tubingenLogo from "@/img/logo-university-of-tuebingen.webp";
 
 export type SocialLinkLabel = "GitHub" | "Scholar" | "LinkedIn" | "CV" | "Email";
 
@@ -31,6 +31,17 @@ export const profile = {
   // Citation-style name for the compact header.
   shortName: "Bianchi C.",
   role: "Researcher in Adaptive & Multimodal AI",
+  // One-sentence research statement for the top of the page.
+  headline:
+    "I study how trained models can keep adapting after deployment by writing changes straight into their weights: generating adapters from a few demonstrations, merging skills into one policy, and editing frozen networks without retraining.",
+  // Shown as a notice at the top of the page and in the contact footer. Set to "" to hide it.
+  availability: "Looking for PhD positions",
+  // What I am doing right now, shown under the headline.
+  currently: [
+    { role: "Visiting Researcher", place: "Autonomous Learning Group, Tübingen" },
+    { role: "R&D Scientist", place: "ItalAI, Rome" },
+    { role: "M.Sc. Computer Science", place: "Sapienza University of Rome" },
+  ],
   about: [
     "I am an M.Sc. student in Computer Science at Sapienza University of Rome and an R&D Scientist at ItalAI, working on adaptive and multimodal artificial intelligence.",
     "My research investigates how learning systems can adapt and recombine previously acquired capabilities as tasks, environments, and interaction dynamics change.",

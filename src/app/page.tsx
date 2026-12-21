@@ -1,81 +1,24 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowDownRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowDown } from "lucide-react";
 
-import { ArchiveEntryCard, FeaturedProject, MilestoneItem } from "@/components/editorial-sections";
 import { EmailLink } from "@/components/email-link";
+import { ResearchEntry, type ResearchAction, type ResearchEntryData } from "@/components/research-entry";
 import { SiteFooter } from "@/components/site-footer";
+import { sections } from "@/components/site-header";
 import { SocialIcon } from "@/components/social-icon";
+import { WeightField } from "@/components/weight-field";
 import { experience } from "@/data/experience";
 import { honors, type HonorItem } from "@/data/honors";
 import { news } from "@/data/news";
+import { profile } from "@/data/profile";
 import { publications } from "@/data/publications";
-import { profile, type EducationInstitution } from "@/data/profile";
-import {
-  academicActivities,
-  getProjectBySlug,
-  type ResearchMedia,
-  type ResearchLinkKey,
-  type ResearchProject,
-  thesis,
-} from "@/data/research";
+import { getProjectBySlug, thesis, type ResearchProject } from "@/data/research";
 import { siteConfig } from "@/data/site";
-import profileImage from "@/img/portrait-christian-bianchi.jpg";
+import profileImage from "@/img/portrait-christian-bianchi.webp";
 
-type ResearchAction = {
-  href: string;
-  label: string;
-  bibtex?: string;
-};
-
-type ArchiveEntry = {
-  slug: string;
-  year: number;
-  title: string;
-  meta: string;
-  summary: string;
-  authors: string[];
-  actions: ResearchAction[];
-  media?: ResearchMedia;
-};
-
-type EducationCard = (typeof profile.education)[number];
-
-// Honors beyond this count sit behind a "Show all" toggle so the column roughly matches News.
-const VISIBLE_HONORS = 5;
-
-function HonorRow({ item }: { item: HonorItem }) {
-  return (
-    <li className="update-row">
-      <p className="update-date">{item.year}</p>
-      <div className="min-w-0">
-        <p className="update-title">{item.title}</p>
-        {item.subtitle ? <p className="update-text">{item.subtitle}</p> : null}
-      </div>
-      {item.logo ? <Image src={item.logo} alt={item.logoAlt!} className="update-logo" /> : null}
-    </li>
-  );
-}
-
-function EducationInstitutionLogo({ institution }: { institution: EducationInstitution }) {
-  const content = institution.logo ? (
-    <Image src={institution.logo} alt={institution.logoAlt ?? institution.name} className="org-logo-image" />
-  ) : (
-    <div className="org-logo-placeholder">
-      <span>{institution.name.slice(0, 2)}</span>
-    </div>
-  );
-
-  if (institution.href) {
-    return (
-      <Link href={institution.href} className="timeline-org-link hero-education-logo-link" target="_blank" rel="noreferrer">
-        <div className="org-logo-frame hero-education-logo-frame">{content}</div>
-      </Link>
-    );
-  }
-
-  return <div className="org-logo-frame hero-education-logo-frame">{content}</div>;
-}
+// Honors beyond this count sit behind a "Show all" toggle.
+const VISIBLE_HONORS = 7;
 
 function PersonSchema() {
   const jsonLd = {
@@ -101,348 +44,268 @@ function PersonSchema() {
   );
 }
 
-function LinkList() {
-  const orderedLinks = [...profile.socialLinks].sort(
-    (left, right) =>
-      (left.heroOrder ?? Number.POSITIVE_INFINITY) - (right.heroOrder ?? Number.POSITIVE_INFINITY),
-  );
-
+function Section({ id, children, note }: { id: (typeof sections)[number]["id"]; children: ReactNode; note?: string }) {
+  const index = sections.findIndex((section) => section.id === id);
   return (
-    <div className="hero-link-list">
-      {orderedLinks.map((item) => (
-        <Link
-          key={item.label}
-          href={item.href}
-          className="hero-secondary-link"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <SocialIcon label={item.label} />
-          {item.label === "Scholar" ? "Google Scholar" : item.label}
-        </Link>
-      ))}
-      <EmailLink encoded={profile.emailEncoded} className="hero-secondary-link">
-        <SocialIcon label="Email" />
-        Email
-      </EmailLink>
-    </div>
+    <section id={id} className="section shell">
+      <header className="section-rail">
+        <p className="section-index">{String(index + 1).padStart(2, "0")}</p>
+        <h2 className="section-title">{sections[index].label}</h2>
+        {note ? <p className="section-note">{note}</p> : null}
+      </header>
+      <div className="section-content">{children}</div>
+    </section>
   );
 }
 
-function getLinkLabel(key: ResearchLinkKey) {
-  return {
-    paper: "Paper",
-    arxiv: "arXiv",
-    code: "Code",
-    project: "Project",
-  }[key];
+function SocialLinks() {
+  const ordered = [...profile.socialLinks].sort(
+    (left, right) => (left.heroOrder ?? Infinity) - (right.heroOrder ?? Infinity),
+  );
+  return (
+    <ul className="hero-links">
+      {ordered.map((link) => (
+        <li key={link.label}>
+          <a href={link.href} target="_blank" rel="noreferrer" className="hero-link">
+            <SocialIcon label={link.label} />
+            {link.label === "Scholar" ? "Google Scholar" : link.label}
+          </a>
+        </li>
+      ))}
+      <li>
+        <EmailLink encoded={profile.emailEncoded} className="hero-link">
+          <SocialIcon label="Email" />
+          Email
+        </EmailLink>
+      </li>
+    </ul>
+  );
 }
 
-function getProjectActions(project: ResearchProject, projectRoutes: Set<string>) {
+function toEntry(project: ResearchProject): ResearchEntryData {
   const publication = publications.find((item) => item.title === project.title);
-  const mergedLinks = {
-    ...publication?.links,
-    ...project.links,
-  } as Partial<Record<ResearchLinkKey, string>>;
-
+  const links = { ...publication?.links, ...project.links };
   const actions: ResearchAction[] = [];
+  if (links.paper) actions.push({ href: links.paper, label: "Paper" });
+  if (links.arxiv) actions.push({ href: links.arxiv, label: "arXiv" });
+  if (links.code) actions.push({ href: links.code, label: "Code" });
+  if (links.project?.startsWith("http")) actions.push({ href: links.project, label: "Project page" });
+  if (publication?.links.bibtex) actions.push({ href: "", label: "BibTeX", bibtex: publication.links.bibtex });
 
-  if (mergedLinks.paper) {
-    actions.push({ href: mergedLinks.paper, label: getLinkLabel("paper") });
-  }
-  if (mergedLinks.arxiv) {
-    actions.push({ href: mergedLinks.arxiv, label: getLinkLabel("arxiv") });
-  }
-  if (mergedLinks.code) {
-    actions.push({ href: mergedLinks.code, label: getLinkLabel("code") });
-  }
-  if (mergedLinks.project && (projectRoutes.has(project.slug) || mergedLinks.project.startsWith("http"))) {
-    actions.push({ href: mergedLinks.project, label: getLinkLabel("project") });
-  }
-  if (publication?.links.bibtex) {
-    actions.push({ href: "", label: "BibTeX", bibtex: publication.links.bibtex });
-  }  return {
+  return {
+    slug: project.slug,
+    acronym: project.acronym,
+    year: project.year,
+    venue: publication?.statusOrVenue ?? [project.status, project.venue].filter(Boolean).join(" · "),
+    title: project.title,
+    authors: project.authors,
+    summary: project.summary,
     actions,
-    status: publication?.statusOrVenue ?? [project.status, project.venue].filter(Boolean).join(" · "),
+    metric: project.metric,
+    media: project.media,
+    caption: project.media?.caption,
   };
 }
 
+function HonorRow({ item }: { item: HonorItem }) {
+  return (
+    <li className="honor-row">
+      <span className="honor-year">{item.year}</span>
+      <span className="honor-title">{item.title}</span>
+      {item.subtitle ? <span className="honor-subtitle">{item.subtitle}</span> : null}
+    </li>
+  );
+}
+
 export default function HomePage() {
-  const trajectory = experience
-    .filter(
-      (
-        item,
-      ): item is (typeof experience)[number] & {
-        trajectoryTone: NonNullable<(typeof experience)[number]["trajectoryTone"]>;
-      } => Boolean(item.trajectoryTone),
-    )
-    .map((item) => ({
-      item,
-      tone: item.trajectoryTone,
-    }));
-
-  const heroEducation = [...profile.education]
-    .filter(
-      (item): item is EducationCard =>
-        item.heroOrder !== undefined &&
-        item.institutions.length > 0,
-    )
-    .sort((left, right) => (left.heroOrder ?? Number.POSITIVE_INFINITY) - (right.heroOrder ?? Number.POSITIVE_INFINITY));
-  const projectRoutes = new Set<string>();
-  const selectedMilestones = academicActivities;
-
-  const featuredResearch = ["spell", "wizard"]
+  const featured = ["spell", "wizard"]
     .map((slug) => getProjectBySlug(slug))
     .filter((project): project is ResearchProject => Boolean(project))
-    .map((project) => ({
-      ...project,
-      media: project.media!,
-      ...getProjectActions(project, projectRoutes),
-    }));
+    .map(toEntry);
 
-  const resquProject = getProjectBySlug("resqu");
-  const resquPublication = publications.find((item) => item.title === resquProject?.title);
+  const resqu = getProjectBySlug("resqu");
   const thesisPublication = publications.find((item) => item.title === thesis.title);
+  const earlier: ResearchEntryData[] = [
+    ...(resqu ? [toEntry(resqu)] : []),
+    {
+      slug: "thesis",
+      year: 2024,
+      venue: thesis.meta,
+      title: thesis.title,
+      authors: ["Christian Bianchi"],
+      summary: thesis.short,
+      actions: thesisPublication?.links.code ? [{ href: thesisPublication.links.code, label: "Code" }] : [],
+      metric: thesis.metric,
+    },
+  ];
 
-  const archiveEntries: ArchiveEntry[] = [];
-
-  if (resquProject) {
-    archiveEntries.push({
-      slug: resquProject.slug,
-      year: resquProject.year,
-      title: resquProject.title,
-      meta: resquPublication?.statusOrVenue ?? resquProject.venue ?? "Research project",
-      summary: resquProject.description,
-      authors: [...resquProject.authors],
-      actions: getProjectActions(resquProject, projectRoutes).actions,
-      media: resquProject.media!,
-    });
-  }
-
-  archiveEntries.push({
-    slug: "thesis",
-    year: 2024,
-    title: thesis.title,
-    meta: thesis.meta,
-    summary: thesis.summary,
-    authors: ["Christian Bianchi"],
-    actions: thesisPublication?.links.code ? [{ href: thesisPublication.links.code, label: "Code" }] : [],
-    media: thesis.media,
-  });
+  const bio = profile.about.filter((_, index) => index !== 1);
+  const education = [...profile.education].sort((left, right) => (right.heroOrder ?? 0) - (left.heroOrder ?? 0));
 
   return (
     <>
       <PersonSchema />
-      <main className="px-4 pb-6 pt-3 sm:px-6 lg:px-8">
-        <section id="about" className="hero-shell mx-auto w-full max-w-[96rem]">
-          <div className="landing-deck">
-            <div className="landing-hero">
-              <article className="neo-panel landing-intro">
-                <div className="hero-intro-main">
-                  <p className="hero-name">{profile.name}</p>
-
-                  <p className="hero-role profile-summary-role hero-subtitle">{profile.role}</p>
-
-                  <div className="profile-summary hero-intro-copy">
-                    <p className="profile-summary-copy">{profile.about.slice(0, 3).join(" ")}</p>
-                  </div>
-
-                  <div className="hero-education-grid">
-                    {heroEducation.map((item) => {
-                      const [leftInstitution, rightInstitution] = item.institutions;
-                      const isSplitCard = item.institutions.length > 1;
-
-                      return (
-                        <article
-                          key={`${item.degree}-${item.period}`}
-                          className={`hero-education-card ${isSplitCard ? "hero-education-card-split" : ""}`}
-                        >
-                          {leftInstitution ? (
-                            <div className="hero-education-logo-slot hero-education-logo-slot-left" aria-hidden="true">
-                              <EducationInstitutionLogo institution={leftInstitution} />
-                            </div>
-                          ) : null}
-
-                          <div className="hero-education-copy min-w-0">
-                            <div className="timeline-topline hero-education-topline">
-                              <p className="hero-education-heading">{item.degree}</p>
-                            </div>
-                            <p className="hero-education-institutions">{item.period}</p>
-                          </div>
-
-                          {isSplitCard && rightInstitution ? (
-                            <div className="hero-education-logo-slot hero-education-logo-slot-right" aria-hidden="true">
-                              <EducationInstitutionLogo institution={rightInstitution} />
-                            </div>
-                          ) : null}
-                        </article>
-                      );
-                    })}
-                  </div>
-
-                  <div className="hero-social-links">
-                    <LinkList />
-                  </div>
-
-                  <Link href="/#research" className="hero-primary-action hero-primary-action-corner">
-                    Explore research
-                    <ArrowDownRight className="h-4 w-4" />
-                  </Link>
-
-                  <div className="profile-head hero-profile-head">
-                    <div className="profile-frame">
-                      <Image src={profileImage} alt="Portrait of Christian Bianchi." className="profile-image" priority />
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <section id="news" className="neo-panel overview-panel updates-panel news-panel">
-                <div className="section-heading">
-                  <h2 className="eyebrow">News</h2>
-                </div>
-                <ul className="updates-list">
-                  {news.map((item) => (
-                    <li key={`${item.date}-${item.text}`} className="update-row">
-                      <p className="update-date">{item.date}</p>
-                      <p className="update-text">
-                        {item.href ? (
-                          <Link href={item.href} className="timeline-title-link" target="_blank" rel="noreferrer">
-                            {item.text}
-                          </Link>
-                        ) : (
-                          item.text
-                        )}
-                      </p>
-                      {item.logo ? <Image src={item.logo} alt={item.logoAlt!} className="update-logo" /> : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
+      <main id="top">
+        <section className="hero shell" aria-labelledby="hero-name">
+          <div className="hero-copy">
+            {profile.availability ? (
+              <a href="#contact" className="availability">
+                <span className="availability-dot" aria-hidden="true" />
+                {profile.availability}
+              </a>
+            ) : null}
+            <p className="kicker">{profile.role}</p>
+            <h1 id="hero-name" className="hero-name">
+              Christian <em>Bianchi</em>
+            </h1>
+            <p className="hero-headline">{profile.headline}</p>
+            <SocialLinks />
           </div>
+          <div className="hero-figure">
+            <WeightField />
+          </div>
+          <dl className="hero-currently">
+            <dt className="kicker">Currently</dt>
+            {profile.currently.map((item) => (
+              <dd key={item.role}>
+                <span className="currently-role">{item.role}</span>
+                <span className="currently-place">{item.place}</span>
+              </dd>
+            ))}
+            <dd className="hero-scroll">
+              <a href="#research" className="hero-scroll-link">
+                Selected research
+                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </dd>
+          </dl>
         </section>
 
-        <div className="editorial-shell mx-auto w-full max-w-[96rem]">
-          <section
-            id="research"
-            className="editorial-section editorial-section-research research-section neo-panel overview-panel research-panel"
-          >
-            <div className="editorial-section-head">
-              <div className="space-y-2">
-                <h2 className="section-title research-section-title">Selected Research</h2>
-              </div>
+        <Section id="about">
+          <div className="about-grid">
+            <div className="about-portrait">
+              <Image
+                src={profileImage}
+                alt="Portrait of Christian Bianchi."
+                className="about-portrait-image"
+                sizes="(min-width: 1024px) 280px, 60vw"
+              />
             </div>
-
-            <div className="research-list">
-              <div className="research-grid">
-                {featuredResearch.map((project) => (
-                  <FeaturedProject
-                    key={project.slug}
-                    project={project}
-                  />
+            <div className="about-copy">
+              {bio.map((paragraph) => (
+                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+              ))}
+              <ul className="education-list">
+                {education.map((item) => (
+                  <li key={item.degree} className="education-row">
+                    <span className="education-period">{item.period}</span>
+                    <span className="education-degree">{item.degree}</span>
+                    <span className="education-place">
+                      {item.institutions.map((institution) => institution.name).join(" · ")}
+                    </span>
+                  </li>
                 ))}
-              </div>
-
-              <div className="archive-grid">
-                {archiveEntries.map((entry) => (
-                  <ArchiveEntryCard key={entry.slug} entry={entry} />
-                ))}
-              </div>
+              </ul>
             </div>
-          </section>
+          </div>
+        </Section>
 
-          <div className="updates-grid">
-            <section id="honors" className="neo-panel overview-panel updates-panel">
-              <div className="section-heading">
-                <h2 className="eyebrow">Honors &amp; Service</h2>
-              </div>
-              <ul className="updates-list">
-                {honors.slice(0, VISIBLE_HONORS).map((item) => (
+        <Section id="research" note="Weight-space adaptation for vision-language-action policies, and earlier work on generative models and calibration. Current work extends this to continual skill merging, agents that learn from their own experience, and editing frozen controllers.">
+          <div className="entries">
+            {featured.map((entry, index) => (
+              <ResearchEntry key={entry.slug} entry={entry} index={index} />
+            ))}
+          </div>
+          <h3 className="subhead">Earlier work</h3>
+          <div className="entries">
+            {earlier.map((entry, index) => (
+              <ResearchEntry key={entry.slug} entry={entry} index={featured.length + index} variant="compact" />
+            ))}
+          </div>
+        </Section>
+
+        <Section id="news">
+          <ol className="log">
+            {news.map((item) => (
+              <li key={`${item.date}-${item.text}`} className="log-row">
+                <span className="log-date">{item.date}</span>
+                <span className="log-text">
+                  {item.href ? (
+                    <a href={item.href} target="_blank" rel="noreferrer" className="inline-link">
+                      {item.text}
+                    </a>
+                  ) : (
+                    item.text
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section id="experience">
+          <ol className="roles">
+            {experience.map((item) => {
+              const kind = item.trajectoryTone?.includes("industry") ? "Industry" : "Research";
+              const org = item.href ? (
+                <a href={item.href} target="_blank" rel="noreferrer" className="inline-link">
+                  {item.organization}
+                </a>
+              ) : (
+                item.organization
+              );
+              return (
+                <li key={`${item.organization}-${item.role}`} className="role-row">
+                  <div className="role-logo">
+                    {item.logo ? <Image src={item.logo} alt={item.logoAlt ?? ""} className="role-logo-image" /> : null}
+                  </div>
+                  <div className="role-main">
+                    <p className="role-org">{org}</p>
+                    <p className="role-title">
+                      {item.role}
+                      {item.supervisor ? (
+                        <span className="role-supervisor">
+                          {" "}
+                          · with{" "}
+                          <a href={item.supervisor.href} target="_blank" rel="noreferrer" className="inline-link">
+                            {item.supervisor.name}
+                          </a>
+                        </span>
+                      ) : null}
+                    </p>
+                  </div>
+                  <div className="role-side">
+                    <span className="role-period">{item.period}</span>
+                    <span className="role-kind" data-kind={kind.toLowerCase()}>
+                      {kind} · {item.location}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Section>
+
+        <Section id="recognition" note="Talks, honors, selections and service.">
+          <ul className="honors">
+            {honors.slice(0, VISIBLE_HONORS).map((item) => (
+              <HonorRow key={`${item.year}-${item.title}-${item.subtitle}`} item={item} />
+            ))}
+          </ul>
+          {honors.length > VISIBLE_HONORS ? (
+            <details className="more">
+              <summary className="more-toggle">
+                <span className="more-show">Show all ({honors.length - VISIBLE_HONORS} more)</span>
+                <span className="more-hide">Show fewer</span>
+              </summary>
+              <ul className="honors">
+                {honors.slice(VISIBLE_HONORS).map((item) => (
                   <HonorRow key={`${item.year}-${item.title}-${item.subtitle}`} item={item} />
                 ))}
               </ul>
-              {honors.length > VISIBLE_HONORS ? (
-                <details className="updates-more">
-                  <summary className="updates-more-toggle">
-                    <span className="updates-more-show">Show all ({honors.length - VISIBLE_HONORS} more)</span>
-                    <span className="updates-more-hide">Show fewer</span>
-                  </summary>
-                  <ul className="updates-list">
-                    {honors.slice(VISIBLE_HONORS).map((item) => (
-                      <HonorRow key={`${item.year}-${item.title}-${item.subtitle}`} item={item} />
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </section>
-
-            <article className="neo-panel overview-panel experience-panel">
-              <div className="section-heading">
-                <p className="eyebrow">Experience</p>
-              </div>
-              <div className="trajectory-flow">
-                {trajectory.map(({ item, tone }) => {
-                  return (
-                    <div key={`${item.organization}-${item.role}`} className={`timeline-row ${tone}`}>
-                      {item.href ? (
-                        <Link href={item.href} className="timeline-org-link" target="_blank" rel="noreferrer">
-                          {item.logo ? (
-                            <div className="org-logo-frame">
-                              <Image src={item.logo} alt={item.logoAlt!} className="org-logo-image" />
-                            </div>
-                          ) : (
-                            <div className="org-logo-placeholder">
-                              <span>{item.organization.slice(0, 2)}</span>
-                            </div>
-                          )}
-                        </Link>
-                      ) : item.logo ? (
-                        <div className="org-logo-frame">
-                          <Image src={item.logo} alt={item.logoAlt!} className="org-logo-image" />
-                        </div>
-                      ) : (
-                        <div className="org-logo-placeholder">
-                          <span>{item.organization.slice(0, 2)}</span>
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="timeline-topline">
-                          <p className="timeline-org">
-                            {item.href ? (
-                              <Link href={item.href} className="timeline-title-link" target="_blank" rel="noreferrer">
-                                {item.organization}
-                              </Link>
-                            ) : (
-                              item.organization
-                            )}
-                          </p>
-                          <p className="timeline-period">{item.period}</p>
-                        </div>
-                        <p className="timeline-role">
-                          {item.role}
-                          {item.group ? <span className="timeline-separator">|</span> : null}
-                          {item.group ? <span>{item.group}</span> : null}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-
-            <article className="neo-panel overview-panel hero-milestones-panel">
-              <div className="section-heading">
-                <h2 className="eyebrow">Milestones</h2>
-              </div>
-              <ol className="milestone-timeline">
-                {selectedMilestones.map((item) => (
-                  <MilestoneItem key={item.slug} item={item} />
-                ))}
-              </ol>
-            </article>
-          </div>
-        </div>
+            </details>
+          ) : null}
+        </Section>
       </main>
       <SiteFooter />
     </>

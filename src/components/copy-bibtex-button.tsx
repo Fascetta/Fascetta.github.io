@@ -37,7 +37,7 @@ export function CopyBibtexButton({ bibtex }: { bibtex: string }) {
     <button
       type="button"
       onClick={copy}
-      className="project-action"
+      className="entry-action"
       aria-label={copied ? "BibTeX copied" : "Copy BibTeX citation"}
       title="Copy BibTeX"
     >

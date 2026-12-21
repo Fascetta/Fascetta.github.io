@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 
-import algLogo from "@/img/logo-autonomous-learning-group.png";
-import f1Logo from "@/img/logo-f1-consulting-services.png";
-import hclLogo from "@/img/logo-hcl-software.png";
-import ispammLogo from "@/img/logo-ispamm.png";
-import italaiLogo from "@/img/logo-italai.jpg";
-import pinlabLogo from "@/img/logo-pinlab.png";
+import algLogo from "@/img/logo-autonomous-learning-group.webp";
+import f1Logo from "@/img/logo-f1-consulting-services.webp";
+import hclLogo from "@/img/logo-hcl-software.webp";
+import ispammLogo from "@/img/logo-ispamm.webp";
+import italaiLogo from "@/img/logo-italai.webp";
+import pinlabLogo from "@/img/logo-pinlab.webp";
 
 export type ExperienceItem = {
   organization: string;

@@ -30,7 +30,7 @@ export function GET() {
 
   const body = `# ${profile.name}
 
-> ${profile.role}. ${profile.about[0]}
+> ${profile.role}. ${profile.about[0]}${profile.availability ? ` ${profile.availability}.` : ""}
 
 ${profile.about.slice(1).join("\n\n")}
 
