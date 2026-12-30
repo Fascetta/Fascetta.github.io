@@ -33,7 +33,7 @@ export const profile = {
   role: "Researcher in Adaptive & Multimodal AI",
   // One-sentence research statement for the top of the page.
   headline:
-    "I study how trained models can keep adapting after deployment by writing changes straight into their weights: generating adapters from a few demonstrations, merging skills into one policy, and editing frozen networks without retraining.",
+    "Learned systems are frozen after training. I study how a deployed model can turn the gap between what it expected and what happened into lasting improvements to its own weights: edits that are fast, build up over time, and can be undone, without forgetting what it already knows.",
   // Shown as a notice at the top of the page and in the contact footer. Set to "" to hide it.
   availability: "Looking for PhD positions",
   // What I am doing right now, shown under the headline.
@@ -43,11 +43,11 @@ export const profile = {
     { role: "M.Sc. Computer Science", place: "Sapienza University of Rome" },
   ],
   about: [
-    "I am an M.Sc. student in Computer Science at Sapienza University of Rome and an R&D Scientist at ItalAI, working on adaptive and multimodal artificial intelligence.",
-    "My research investigates how learning systems can adapt and recombine previously acquired capabilities as tasks, environments, and interaction dynamics change.",
-    "I am currently a visiting researcher in the Autonomous Learning Group at the University of Tübingen, where I am conducting my master's thesis with Georg Martius and Fabio Galasso.",
-    "At Sapienza, I work under the supervision of Fabio Galasso on multimodal learning, model adaptation, and generalization.",
-    "At ItalAI, I lead and contribute to research on weight-space adaptation, model composition, multimodal learning, and robust evaluation under distribution shift.",
+    "I am finishing an M.Sc. in Computer Science at Sapienza University of Rome, and I am writing my master's thesis at the University of Tübingen with Georg Martius and Fabio Galasso. I am also an R&D Scientist at ItalAI.",
+    "My research asks how a deployed system can turn the difference between what it expected and what happened into lasting improvement, without forgetting what it already knows.",
+    "I treat a pretrained model as a protected core and each surprise as a counterexample: the system writes an edit into its weights to account for it, and keeps the edit only if it fixes the problem and preserves what worked before. To be practical, such edits have to be fast (a single forward pass, not gradient training), cumulative, so improvements build on each other, and reversible, so an edit that does not help can be removed.",
+    "This grew out of a year and a half leading two robot-learning projects as first author with Fabio Galasso. WIZARD generates, from a language instruction and one demonstration, the weights that specialize a robot policy to a new task, with no test-time optimization; SPELL composes such adaptations over long tasks. I designed their data collection, architecture and benchmarks, coordinated other Ph.D. students' experiments, and guided two theses.",
+    "My thesis studies how to steer a pretrained humanoid controller through its weights, after training and without retraining it, along trade-offs such as accuracy versus smoothness. In parallel, I am working on turning evidence about where an agent's expectations were wrong into weight edits for vision-language agents.",
   ],
   education: [
     {

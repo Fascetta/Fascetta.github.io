@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: "Christian Bianchi — Adaptive & Multimodal AI Research",
   description:
-    "Christian Bianchi is an AI researcher working on weight-space adaptation, meta-learning, model composition, vision-language-action policies, and adaptive multimodal agents.",
+    "Christian Bianchi is an AI researcher studying how deployed models keep adapting after training by writing fast, cumulative and reversible edits into their own weights, from robot policies to vision-language agents.",
   applicationName: "Christian Bianchi Research Portfolio",
   keywords: [
     "Christian Bianchi",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Christian Bianchi — Adaptive & Multimodal AI Research",
     description:
-      "Research portfolio focused on weight-space adaptation, meta-learning, model composition, and embodied multimodal agents.",
+      "Research on models that keep adapting after deployment: turning surprises into weight edits for robot policies, humanoid controllers and vision-language agents.",
     url: siteConfig.url,
     siteName: "Christian Bianchi",
     locale: "en_US",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Christian Bianchi — Adaptive & Multimodal AI Research",
     description:
-      "Research portfolio focused on weight-space adaptation, meta-learning, model composition, and embodied multimodal agents.",
+      "Research on models that keep adapting after deployment: turning surprises into weight edits for robot policies, humanoid controllers and vision-language agents.",
   },
   robots: {
     index: true,

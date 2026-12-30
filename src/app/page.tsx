@@ -210,7 +210,7 @@ export default function HomePage() {
           </div>
         </Section>
 
-        <Section id="research" note="Weight-space adaptation for vision-language-action policies, and earlier work on generative models and calibration. Current work extends this to continual skill merging, agents that learn from their own experience, and editing frozen controllers.">
+        <Section id="research" note="Generating weight updates that adapt vision-language-action policies to new tasks, and earlier work on generative models and calibration. Current work turns surprises into weight edits: steering frozen humanoid controllers, and letting vision-language agents learn from where their expectations were wrong.">
           <div className="entries">
             {featured.map((entry, index) => (
               <ResearchEntry key={entry.slug} entry={entry} index={index} />
