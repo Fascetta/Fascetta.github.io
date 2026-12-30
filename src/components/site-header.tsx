@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { profile } from "@/data/profile";
 
@@ -37,6 +38,7 @@ export function SiteHeader() {
               CV
             </a>
           ) : null}
+          <CommandPalette sections={sections} />
           <ThemeToggle />
         </div>
       </div>
